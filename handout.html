@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Participant Handout — Agentic AI Hands-On</title>
+<style>
+  @page { size: A4; margin: 20mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    color: #1a1a1a;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  h1 { font-size: 24px; color: #1f6feb; margin-bottom: 8px; border-bottom: 2px solid #1f6feb; padding-bottom: 6px; }
+  h2 { font-size: 18px; color: #274060; margin: 20px 0 10px; }
+  h3 { font-size: 15px; color: #d64500; margin: 16px 0 8px; }
+  p { margin-bottom: 10px; }
+  ul, ol { margin: 0 0 12px 22px; }
+  li { margin-bottom: 4px; }
+  code { font-family: 'Fira Code', 'Consolas', monospace; background: #f1f3f5; padding: 1px 4px; border-radius: 3px; font-size: 12px; }
+  pre { background: #f6f8fa; border: 1px solid #d9dee4; border-left: 3px solid #1f6feb; padding: 14px 16px; overflow-x: auto; margin: 10px 0 14px; font-size: 12px; line-height: 1.5; }
+  pre code { background: none; padding: 0; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; font-size: 12px; }
+  th { background: #f1f3f5; text-align: left; padding: 8px 10px; border: 1px solid #d9dee4; font-weight: 600; color: #274060; }
+  td { padding: 7px 10px; border: 1px solid #d9dee4; }
+  .note { border: 1px solid #d9dee4; border-left: 3px solid #d64500; padding: 10px 14px; margin: 12px 0; font-size: 12px; }
+  .note-label { font-weight: 700; color: #d64500; text-transform: uppercase; font-size: 11px; letter-spacing: 0.08em; display: block; margin-bottom: 4px; }
+  .page-break { page-break-after: always; }
+  .checklist li { list-style: none; margin-left: 0; padding-left: 24px; position: relative; }
+  .checklist li::before { content: "☐"; position: absolute; left: 0; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<h1>Participant Handout — Agentic AI Hands-On Session</h1>
+<p><strong>Repository:</strong> <code>github.com/rajeshkmuraleedharan/AutomotiveAgent-SYS3</code></p>
+<p><strong>Prerequisites:</strong> VS Code + GitHub Copilot (or Claude Code), git, Python 3.10+</p>
+
+<h2>1. Quick Start</h2>
+<pre><code># Clone the repo
+git clone https://github.com/rajeshkmuraleedharan/AutomotiveAgent-SYS3.git
+cd AutomotiveAgent-SYS3
+
+# Set up Python (for validation scripts)
+python3 -m venv .venv
+.venv/bin/pip install pyyaml openpyxl python-docx
+
+# Open in VS Code
+code .
+
+# In Copilot Chat, type @ to see available agents
+# Try: @sys3-requirements-engineer Draft 3 requirements for gPTP clock selection</code></pre>
+
+<h2>2. Agent Template — Build Your Own</h2>
+<p>Copy this template into <code>.github/agents/your-agent-name.md</code>:</p>
+<pre><code>---
+name: Your Agent Name
+description: One-line description of what this agent does
+model: gpt-4o
+tools:
+  - code
+  - githubRepo
+---
+
+# Role
+
+You are a [role description]. Your output is always [format].
+
+## Scope
+
+- What this agent handles
+- What this agent does NOT handle
+
+## Behavior
+
+1. Step 1 — what to do first (e.g., consult project-context/)
+2. Step 2 — what to do next (e.g., load relevant knowledge-base files)
+3. Step 3 — generate output in the template below
+4. Step 4 — validate before presenting
+
+## Output Template
+
+[Show the exact output format the agent must produce]
+
+## Context Files
+
+- List of instruction/knowledge files the agent should reference
+- Rules the agent must follow</code></pre>
+
+<h2>3. Slash Command Template</h2>
+<p>Create <code>.github/prompts/your-command.prompt.md</code>:</p>
+<pre><code>---
+name: your-command
+description: What this command does
+---
+
+Invoke @your-agent-name with the following task:
+
+[Describe the task. The user's input after the slash command
+will be appended here automatically.]</code></pre>
+
+<h2>4. Instructions File Template</h2>
+<p>Create <code>.github/instructions/your-domain.instructions.md</code>:</p>
+<pre><code>---
+name: Your Domain Context
+description: "Use when: [trigger conditions]"
+applyTo: ["**/your-file-patterns/**"]
+---
+
+# Your Domain Rules
+
+## Required Fields
+[Define what must be in every output]
+
+## Anti-Patterns
+- ❌ [Bad pattern 1]
+- ❌ [Bad pattern 2]
+
+## Valid Values
+[Enumerate allowed values for key fields]</code></pre>
+
+<h2>5. Agent Ideas for Hackathon</h2>
+<table>
+  <tr><th>Idea</th><th>Input</th><th>Output</th><th>Difficulty</th></tr>
+  <tr><td>MISRA Violation Explainer</td><td>MISRA rule violation</td><td>Explanation + fix suggestion</td><td>Easy</td></tr>
+  <tr><td>Code Review Assistant</td><td>C++ code snippet</td><td>Automotive-specific review (safety, MISRA, AUTOSAR)</td><td>Medium</td></tr>
+  <tr><td>Test Case Generator</td><td>Requirement ID + text</td><td>Unit test cases with pass/fail criteria</td><td>Medium</td></tr>
+  <tr><td>Safety Goal Checker</td><td>Safety goal statement</td><td>ASIL assignment + decomposition validity check</td><td>Hard</td></tr>
+  <tr><td>Meeting Notes → Actions</td><td>Meeting notes text</td><td>Decisions, action items, ADR candidates</td><td>Easy</td></tr>
+  <tr><td>FMEA Starter</td><td>Function name</td><td>Initial FMEA table with failure modes</td><td>Medium</td></tr>
+  <tr><td>Glossary Keeper</td><td>Document text</td><td>Extracted acronyms/terms → glossary table</td><td>Easy</td></tr>
+</table>
+
+<h2>6. Cheat Sheet — Available Agents & Commands</h2>
+<h3>Agents (type @ in Copilot Chat)</h3>
+<table>
+  <tr><th>Agent</th><th>Use When</th></tr>
+  <tr><td><code>@sys3-requirements-engineer</code></td><td>Writing SYS.2/SYS.3 requirements (gPTP / HTP / TSC)</td></tr>
+  <tr><td><code>@system-architect</code></td><td>Architecture views, ARC decomposition, ara::com interfaces, allocation</td></tr>
+  <tr><td><code>@requirements-reviewer</code></td><td>Reviewing requirements AND ARC elements for compliance</td></tr>
+  <tr><td><code>@safety-analyst</code></td><td>TSC, ASIL decomposition, FMEA, SPFM/LFM analysis</td></tr>
+</table>
+
+<h3>Slash Commands (type / in Copilot Chat)</h3>
+<table>
+  <tr><th>Command</th><th>Output</th></tr>
+  <tr><td><code>/sys2-reqs</code></td><td>Stakeholder-derived SYS.2 requirements (solution-free)</td></tr>
+  <tr><td><code>/sys3-gptp</code></td><td>SYS.3 requirements for gPTP TimeSync</td></tr>
+  <tr><td><code>/sys3-htp</code></td><td>SYS.3 requirements for HTP Orchestration</td></tr>
+  <tr><td><code>/sys3-safety</code></td><td>SYS.3 requirements for Technical Safety Concept</td></tr>
+  <tr><td><code>/req-review</code></td><td>Review selected requirements for ASPICE compliance</td></tr>
+  <tr><td><code>/verification-criteria</code></td><td>Write or improve verification criteria</td></tr>
+  <tr><td><code>/arch-view</code></td><td>Static or dynamic architecture view for a feature</td></tr>
+  <tr><td><code>/arch-interface</code></td><td>ara::com service or QNX↔SAIL protocol definition</td></tr>
+  <tr><td><code>/arch-allocation</code></td><td>SYS→ARC→target allocation matrix with findings</td></tr>
+  <tr><td><code>/concept-feature</code></td><td>Feature or operating concept (pre-requirements)</td></tr>
+  <tr><td><code>/concept-trade-study</code></td><td>Weighted trade study between design options</td></tr>
+  <tr><td><code>/import-normalize</code></td><td>Process Codebeamer/JIRA/Confluence exports</td></tr>
+  <tr><td><code>/record-learning</code></td><td>Persist a correction/decision into project memory</td></tr>
+</table>
+
+<h3>Validation Scripts</h3>
+<table>
+  <tr><th>Script</th><th>Purpose</th></tr>
+  <tr><td><code>commands/sys3/validate-schema.sh</code></td><td>Validate requirements against locked YAML schema</td></tr>
+  <tr><td><code>commands/arch/validate-arch.sh</code></td><td>Validate ARC elements (realizes, ASIL ceilings)</td></tr>
+  <tr><td><code>commands/import/normalize-exports.sh</code></td><td>Normalize tool exports from imports/inbox/</td></tr>
+  <tr><td><code>commands/wiki/lint-wiki.sh</code></td><td>Lint wiki pages for issues</td></tr>
+  <tr><td><code>scripts/generate-req-id.py</code></td><td>Generate unique requirement/ARC/CON IDs</td></tr>
+</table>
+
+<h2>7. SYS.3 Requirement Schema (Quick Reference)</h2>
+<pre><code>---
+id: SYS-GPTP-001          # SYS-{GPTP|HTP|TSC|TSR}-NNN
+level: SYS.3
+asil: B                    # QM | A | B | C | D
+source:                    # Upstream traceability
+  - STK-NET-001
+  - IEEE-802.1AS-2020 §6.2
+verification: TEST         # TEST | ANALYSIS | INSPECTION | DEMONSTRATION
+verification_criteria: |
+  [Measurable pass/fail — must include unit, threshold, conditions]
+rationale: |
+  [Why this requirement exists]
+references:
+  - MRVL-88Q5050-DS §4.2
+safety_mechanism: |        # Required for ASIL ≥ A
+  [How failures are detected and handled]
+allocates_to:              # Valid targets:
+  - QNX:KryoP0            #   QNX:KryoP0/P1 (ASIL-B ceiling)
+  # SAIL:SafeRTOS (ASIL-D)
+  # QNX:KryoE&lt;n&gt; (ASIL-B)
+  # QNX:Hexagon (QM only!)
+tags: [gptp]
+---
+
+**SYS-GPTP-001 — [Title]**
+
+The system shall [verb] [object] [constraint].</code></pre>
+
+<div class="note">
+  <span class="note-label">Key Rules</span>
+  <ul>
+    <li><strong>One SHALL per requirement</strong> — atomic</li>
+    <li><strong>No</strong> "should", "may", "appropriate", "reasonable", "fast"</li>
+    <li><strong>Quantify all constraints</strong> — time (µs/ms), percentage (%), count (#)</li>
+    <li><strong>safety_mechanism</strong> required for ASIL ≥ A</li>
+    <li><strong>allocates_to:</strong> QNX:Hexagon is QM only — never assign ASIL-B/D there</li>
+    <li><strong>references:</strong> at least one vendor/standard citation</li>
+  </ul>
+</div>
+
+<h2>8. Pre-Session Checklist</h2>
+<ul class="checklist">
+  <li>VS Code installed with GitHub Copilot extension</li>
+  <li>GitHub account with Copilot access (or Claude Code CLI)</li>
+  <li>Git installed and configured</li>
+  <li>Python 3.10+ installed</li>
+  <li>AutomotiveAgent-SYS3 repo cloned</li>
+  <li>Run: <code>python3 -m venv .venv && .venv/bin/pip install pyyaml openpyxl python-docx</code></li>
+  <li>Open repo in VS Code, type <code>@</code> in Copilot Chat — verify you see 4 agents</li>
+  <li>Try: <code>@sys3-requirements-engineer Draft 1 requirement for gPTP grandmaster selection</code></li>
+</ul>
+
+<h2>9. Key Messages</h2>
+<ol>
+  <li><strong>The agent IS the prompt</strong> — the system prompt defines everything</li>
+  <li><strong>Knowledge is in the files, not the model</strong> — files make the LLM an expert</li>
+  <li><strong>Structure &gt; prose</strong> — YAML blocks, ARC elements, machine-readable outputs</li>
+  <li><strong>Maker/Checker</strong> — never let the same agent draft and review</li>
+  <li><strong>Project memory compounds</strong> — LEARNINGS.md, ADRs make the agent better over time</li>
+  <li><strong>Offline-first</strong> — works in corporate networks, no API access needed</li>
+  <li><strong>Start small</strong> — one agent, one task, one output format. Iterate.</li>
+</ol>
+
+</body>
+</html>

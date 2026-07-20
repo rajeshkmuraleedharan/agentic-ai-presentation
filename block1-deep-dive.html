@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Block 1 Deep Dive — From Transformers to Agents</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FAFBFC; --ink:#16191D; --muted:#5A6472;
+  --accent:#D64500; --slate:#274060; --line:#D9DEE4; --codebg:#F1F3F5;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:15px;line-height:1.6}
+.slide{max-width:920px;margin:0 auto;padding:48px 40px 56px;border-bottom:1px solid var(--line);page-break-after:always;break-after:page}
+.trace{display:flex;justify-content:space-between;align-items:baseline;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:26px}
+.trace .rid{color:var(--accent);font-weight:600}
+h1,h2,h3{font-family:'Archivo',sans-serif;letter-spacing:-.01em}
+h1{font-size:42px;font-weight:800;line-height:1.08;margin-bottom:14px}
+h2{font-size:28px;font-weight:800;line-height:1.15;margin-bottom:16px}
+h3{font-size:16.5px;font-weight:700;margin:22px 0 8px;color:var(--slate)}
+p{margin-bottom:12px;max-width:78ch}
+.lead{font-size:17.5px;color:var(--muted);max-width:72ch}
+ul,ol{margin:0 0 14px 22px}
+li{margin-bottom:6px;max-width:76ch}
+strong{font-weight:600}
+code,.mono{font-family:'IBM Plex Mono',monospace;font-size:.92em}
+code{background:var(--codebg);padding:1px 5px;border-radius:3px}
+pre{background:var(--codebg);border:1px solid var(--line);border-left:3px solid var(--slate);padding:14px 16px;overflow-x:auto;margin:12px 0 16px;font-size:13px;line-height:1.5}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:12px 0 18px;font-size:13.5px}
+th{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em;text-align:left;color:var(--muted);border-bottom:2px solid var(--ink);padding:7px 10px 7px 0}
+td{border-bottom:1px solid var(--line);padding:8px 10px 8px 0;vertical-align:top}
+td:first-child{font-weight:600}
+.note{border:1px solid var(--line);border-left:3px solid var(--accent);background:#FFF;padding:12px 16px;margin:16px 0;font-size:13.5px}
+.note .nlabel{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:5px;font-weight:600}
+.auto{border:1px solid var(--line);border-left:3px solid var(--slate);background:#fff;padding:12px 16px;margin:16px 0;font-size:13.5px}
+.auto .nlabel{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--slate);display:block;margin-bottom:5px;font-weight:600}
+.diagram{font-family:'IBM Plex Mono',monospace;font-size:12.5px;line-height:1.45;background:var(--codebg);border:1px solid var(--line);padding:16px 18px;overflow-x:auto;margin:12px 0 16px;white-space:pre}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media(max-width:720px){.grid2{grid-template-columns:1fr}h1{font-size:30px}h2{font-size:23px}.slide{padding:32px 20px 40px}}
+.cover{min-height:88vh;display:flex;flex-direction:column;justify-content:center}
+.cover .sub{font-family:'IBM Plex Mono',monospace;color:var(--accent);font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:18px;font-weight:600}
+.cover .meta{margin-top:36px;border-top:2px solid var(--ink);padding-top:16px;display:flex;gap:40px;flex-wrap:wrap;font-size:13px}
+.cover .meta div span{display:block;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px}
+@media print{body{font-size:12px}.slide{border-bottom:none;padding:24px 8px}.cover{min-height:auto}}
+.toc td:first-child{font-family:'IBM Plex Mono',monospace;font-weight:600;color:var(--accent);white-space:nowrap}
+</style>
+</head>
+<body>
+
+<section class="slide cover">
+  <div class="sub">Block 1 · Deep-Dive Reference · 60 min lecture + self-study</div>
+  <h1>From Transformers to Agents</h1>
+  <p class="lead">A complete technical narrative of how a 2017 translation architecture became, in nine years, a colleague that drafts your SYS.3 requirements — written for automotive embedded engineers, with the analogies to match.</p>
+  <div class="meta">
+    <div><span>Companion to</span>Agentic AI Session · Block 1</div>
+    <div><span>Depth</span>Presenter-level understanding</div>
+    <div><span>Prerequisites</span>None beyond embedded SW background</div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="trace"><span class="rid">B1-TOC-001</span><span>Contents</span></div>
+  <h2>Contents</h2>
+  <table class="toc">
+    <tr><th>§</th><th>Section</th><th>Core question</th></tr>
+    <tr><td>1</td><td>Before the Transformer</td><td>Why did earlier NLP hit a wall?</td></tr>
+    <tr><td>2</td><td>Attention</td><td>What is the one mechanism that changed everything?</td></tr>
+    <tr><td>3</td><td>The Transformer architecture</td><td>How do the pieces fit together?</td></tr>
+    <tr><td>4</td><td>Tokens &amp; embeddings</td><td>What does the model actually see?</td></tr>
+    <tr><td>5</td><td>Pre-training</td><td>How does predicting the next token create knowledge?</td></tr>
+    <tr><td>6</td><td>Scaling &amp; emergence</td><td>Why did size suddenly buy new abilities?</td></tr>
+    <tr><td>7</td><td>Alignment: RLHF</td><td>How did a text predictor become an assistant?</td></tr>
+    <tr><td>8</td><td>Limits of a raw LLM</td><td>What can it still not do?</td></tr>
+    <tr><td>9</td><td>Tool use &amp; function calling</td><td>How does a model act on the world?</td></tr>
+    <tr><td>10</td><td>ReAct &amp; the agent loop</td><td>What turns tool calls into an agent?</td></tr>
+    <tr><td>11</td><td>Memory &amp; context engineering</td><td>How do agents remember and stay grounded?</td></tr>
+    <tr><td>12</td><td>MCP &amp; agent harnesses</td><td>What does the 2026 production stack look like?</td></tr>
+    <tr><td>13</td><td>Agents meet ISO 26262</td><td>Where does this fit a safety culture?</td></tr>
+    <tr><td>14</td><td>Glossary &amp; self-check</td><td>—</td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <div class="trace"><span class="rid">B1-PRE-001</span><span>§1 · Before the Transformer</span></div>
+  <h2>§1 The Wall That Recurrent Networks Hit</h2>
+  <p>Until 2017, language models processed text the way UART receives bytes: <strong>strictly sequentially</strong>. Recurrent Neural Networks (RNNs) and their improved variant LSTMs read one word at a time, folding everything seen so far into a single fixed-size hidden state — a running summary.</p>
+  <h3>Three structural problems</h3>
+  <ul>
+    <li><strong>The bottleneck.</strong> A whole sentence — or document — had to be compressed into one fixed-size state vector. By the end of a long paragraph, the beginning had been squeezed into mush. (Formally: vanishing gradients over long dependency chains.)</li>
+    <li><strong>No parallelism.</strong> Step <em>t</em> needs the result of step <em>t−1</em>. You cannot spread a sequence across a GPU's thousands of cores. Training was slow, so models stayed small, so quality stayed low.</li>
+    <li><strong>Distance decay.</strong> The link between "the sensor" and a pronoun "it" forty words later had to survive forty state updates. Long-range references — the essence of technical prose — were the first casualty.</li>
+  </ul>
+  <div class="auto"><span class="nlabel">Automotive analogy</span>An RNN is a single-wire daisy chain: every message passes through every node, latency accumulates, and the head of the chain barely hears the tail. What the field needed was a switched network — every node one hop from every other. That switch is attention.</div>
+</section>
+
+<section class="slide">
+  <div class="trace"><span class="rid">B1-ATT-001</span><span>§2 · Attention</span></div>
+  <h2>§2 Attention: Content-Addressed Lookup</h2>
+  <p class="lead">Attention lets every word directly query every other word: "who here is relevant to me right now?" — and blend the answers, weighted by relevance.</p>
+  <h3>The Query / Key / Value mechanism</h3>
+  <p>Each token is projected into three learned vectors:</p>
+  <table>
+    <tr><th>Vector</th><th>Role</th><th>Intuition</th></tr>
+    <tr><td>Query (Q)</td><td>What I'm looking for</td><td>A read request broadcast to the sequence</td></tr>
+    <tr><td>Key (K)</td><td>What I advertise</td><td>The label under which I can be found</td></tr>
+    <tr><td>Value (V)</td><td>What I contribute</td><td>The payload delivered if I'm matched</td></tr>
+  </table>
+  <p>For one token: compare its Q against every token's K (dot product) → scale → softmax into weights that sum to 1 → take the weighted sum of all V vectors. That blended vector becomes the token's new representation, now enriched with exactly the context it asked for.</p>
+  <pre><code>Attention(Q, K, V) = softmax(Q·Kᵀ / √d_k) · V</code></pre>
+  <p>In the sentence <em>"The gateway forwards the frame because <strong>it</strong> holds the routing table"</em>, the token "it" emits a query that scores highly against the key of "gateway" — so "it" absorbs the gateway's value vector and effectively <em>becomes</em> a reference to the gateway. Resolution in one hop, regardless of distance.</p>
+  <h3>Multi-head attention</h3>
+  <p>This lookup runs many times in parallel with independent Q/K/V projections — typically dozens of "heads." Each head learns a different relation: one tracks syntax, one coreference, one adjacency. Their outputs are concatenated. Think of it as running several bus matrices simultaneously, each routing a different signal class.</p>
+  <div class="auto"><span class="nlabel">Automotive analogy</span>Attention is content-addressed arbitration: every token broadcasts a request, every token answers with a match score, and bandwidth (weight) is granted by relevance — like CAN arbitration deciding by identifier, but soft, learned, and running for all participants at once.</div>
+</section>
+
+<section class="slide">
+  <div class="trace"><span class="rid">B1-TRF-001</span><span>§3 · The Transformer</span></div>
+  <h2>§3 The Transformer Architecture</h2>
+  <p>"Attention Is All You Need" (Vaswani et al., 2017, Google) made a radical claim: drop recurrence entirely. Stack attention layers with small feed-forward networks, and let parallelism do the rest. The paper targeted machine translation; the architecture turned out to be general.</p>
+  <div class="diagram">        INPUT TEXT
+            │  tokenize + embed + add position info
+            ▼
+   ┌─────────────────────────────┐
+   │  TRANSFORMER BLOCK  × N     │      N = 12 (GPT-2) … 100+ (frontier)
+   │  ┌───────────────────────┐  │
+   │  │ Multi-head attention  │  │  ← tokens exchange information
+   │  └──────────┬────────────┘  │
+   │        add &amp; normalize      │  ← residual connection (stability)
+   │  ┌──────────▼────────────┐  │
+   │  │ Feed-forward network  │  │  ← per-token processing / "knowledge"
+   │  └──────────┬────────────┘  │
+   │        add &amp; normalize      │
+   └─────────────┼───────────────┘
+                 ▼
+      probability over next token</div>
+  <ul>
+    <li><strong>Positional information.</strong> Attention itself is order-blind — "gateway forwards frame" and "frame forwards gateway" would look identical. Position encodings (sinusoidal originally; rotary embeddings like RoPE today) stamp each token with its sequence position.</li>
+    <li><strong>Feed-forward layers</strong> hold most of the parameters. Attention moves information <em>between</em> tokens; FFNs transform information <em>within</em> each token — much of the model's stored world knowledge lives here.</li>
+    <li><strong>Residual connections + normalization</strong> keep gradients healthy through very deep stacks — the enabler for scaling depth.</li>
+    <li><strong>Two lineages.</strong> BERT kept the <em>encoder</em> (bidirectional understanding: classification, search). GPT kept the <em>decoder</em> with causal masking — each token may attend only backwards, which is exactly what next-token generation needs. Every chat model you use today is a decoder-only Transformer.</li>
+  </ul>
+  <h3>Generation is autoregressive</h3>
+  <p>The model produces <strong>one token at a time</strong>: predict a probability distribution, sample a token, append it to the input, repeat. A 500-token answer is 500 forward passes. This is why responses stream word-by-word, why latency scales with output length — and why a "temperature" parameter exists (how boldly to sample from the distribution).</p>
+</section>
+
+<section class="slide">
+  <div class="trace"><span class="rid">B1-TOK-001</span><span>§4 · Tokens &amp; Embeddings</span></div>
+  <h2>§4 What the Model Actually Sees</h2>
+  <p>Models don't read characters or words — they read <strong>tokens</strong>: statistically common character chunks from a fixed vocabulary (~50k–200k entries), learned by byte-pair encoding. Frequent words are one token; rare or technical strings shatter into pieces:</p>
+  <pre><code>"The gateway shall forward gPTP Sync frames within 2 ms."
+→ ["The"," gateway"," shall"," forward"," g","PT","P"," Sync"," frames"," within"," ","2"," ms","."]
+
+"EthTSyn_MainFunction()"  →  ["Eth","TS","yn","_Main","Function","()"]</code></pre>
+  <p>Each token ID maps to a learned <strong>embedding</strong> — a vector of thousands of dimensions where geometry encodes meaning: related concepts sit near each other, and directions capture relationships. These vectors are what flow through the attention stack.</p>
+  <h3>Practical consequences you'll feel daily</h3>
+  <ul>
+    <li><strong>Cost and limits are counted in tokens.</strong> English ≈ 1.3 tokens/word; dense C code or ARXML is far heavier per line than prose.</li>
+    <li><strong>The context window is measured in tokens</strong> (hundreds of thousands in current frontier models). Your whole knowledge base cannot ride along on every call — hence retrieval, and hence the repo's on-demand file structure.</li>
+    <li><strong>Character-level tasks are weak spots.</strong> Counting letters or reversing strings fights the tokenization. (The famous "how many r's in strawberry" failure is a tokenizer artifact, not stupidity.)</li>
+    <li><strong>Identifiers are fragile.</strong> <code>REQ-SYS3-GPTP-0042</code> is many tokens; one sampling slip corrupts it. This is why the repo generates IDs with a Python script and never asks the model to invent them.</li>
+  </ul>
+  <div class="auto"><span class="nlabel">Automotive analogy</span>Tokenization is the PDU layer: meaning is segmented into transportable frames of uneven size, and everything downstream — cost, latency, buffer limits — is budgeted per frame, not per idea.</div>
+</section>
+
+<section class="slide">
+  <div class="trace"><span class="rid">B1-PTR-001</span><span>§5 · Pre-training</span></div>
+  <h2>§5 Pre-training: Compression That Looks Like Knowledge</h2>
+  <p class="lead">The entire training objective is one sentence: given the text so far, predict the next token. Everything else falls out of doing that extremely well at extreme scale.</p>
+  <p>Train on trillions of tokens — web text, books, papers, code, standards discussions — and adjust billions of weights by gradient descent so predicted distributions match reality. To keep getting the next token right, the model is forced to internalize:</p>
+  <ul>
+    <li><strong>Grammar and style</strong> — the cheapest wins come first;</li>
+    <li><strong>Facts</strong> — you can't complete "IEEE 802.1AS specifies..." without storing what it specifies;</li>
+    <li><strong>Structure</strong> — code that parses, YAML that nests, requirements that follow patterns;</li>
+    <li><strong>Reasoning patterns</strong> — because human text is full of arguments, derivations, and if-then chains, predicting it well means modeling them.</li>
+  </ul>
+  <p>The result is best understood as <strong>lossy compression of the training corpus into weights</strong>. The model doesn't retrieve documents; it reconstructs plausible continuations from compressed statistical structure. That single fact explains both the magic (generalization) and the failure mode (hallucination — reconstruction without a source).</p>
+  <div class="note"><span class="nlabel">Key teaching point</span>Weights after training are like a flashed calibration dataset: frozen at release, identical for every user, changeable only by retraining (a new "software release"). Nothing you type in a chat updates the weights. All apparent "learning" during use lives in the context window — which is precisely the lever that agents, and this repo's <code>project-context/</code> memory, exploit.</div>
+</section>
+
+<section class="slide">
+  <div class="trace"><span class="rid">B1-SCL-001</span><span>§6 · Scaling &amp; Emergence</span></div>
+  <h2>§6 Scaling Laws and the GPT-3 Moment</h2>
+  <p>Around 2020, researchers established <strong>scaling laws</strong>: model loss falls as a smooth power law of parameters, data, and compute. Quality became <em>predictable from budget</em> — the discovery that justified spending fortunes on training runs, and later refinements (Chinchilla, 2022) showed most models had been under-fed data relative to their size.</p>
+  <h3>In-context learning: the surprise</h3>
+  <p>GPT-3 (2020, 175B parameters) revealed something the loss curves didn't predict: show it a few examples of a task <em>inside the prompt</em> and it performs the task — no retraining, no gradient updates.</p>
+  <pre><code>Translate requirement to test case:
+Req: The ECU shall enter sleep mode within 500 ms of ignition off.
+Test: Switch ignition off; verify sleep mode entry ≤ 500 ms.
+
+Req: The gateway shall discard frames with invalid CRC.
+Test: &lt;the model completes the pattern — correctly&gt;</code></pre>
+  <p>The model had learned, from predicting text alone, how to <em>recognize and continue tasks</em>. "Prompt engineering" was born here: programming by demonstration and instruction rather than by weight update. Capabilities like multi-step arithmetic and code generation appeared to switch on at scale thresholds — "emergence" (how sharp those jumps really are is debated; the practical upshot isn't: bigger models unlocked qualitatively new uses).</p>
+  <div class="auto"><span class="nlabel">Automotive analogy</span>In-context learning is runtime parameterization: the same flashed binary behaves differently per variant coding you feed it at startup. The prompt is your variant coding — and prompt files in the repo are exactly that, versioned in git.</div>
+</section>
+
+<section class="slide">
+  <div class="trace"><span class="rid">B1-ALN-001</span><span>§7 · Alignment</span></div>
+  <h2>§7 RLHF: From Text Predictor to Assistant</h2>
+  <p>A purely pre-trained model is a mirror of the internet: ask a question and it may answer, continue with more questions, or imitate a forum troll — whatever best matches the text distribution. Three steps (the InstructGPT recipe, 2022) turned that raw predictor into an instruction-following assistant:</p>
+  <table>
+    <tr><th>Step</th><th>What happens</th><th>Effect</th></tr>
+    <tr><td>1 · SFT</td><td>Supervised fine-tuning on human-written (instruction → good response) pairs</td><td>Model learns the <em>format</em> of being helpful</td></tr>
+    <tr><td>2 · Reward model</td><td>Humans rank alternative responses; a model learns to predict those preferences</td><td>Quality becomes a computable score</td></tr>
+    <tr><td>3 · RL</td><td>The LLM is optimized (e.g. PPO) to maximize the reward model's score</td><td>Behavior shifts toward preferred: helpful, honest, harmless</td></tr>
+  </table>
+  <p>Variants matter in 2026 — RLAIF and Constitutional AI (Anthropic) use AI feedback guided by written principles to scale beyond human labeling; DPO simplifies the RL step — but the concept is stable: <strong>pre-training builds capability, alignment shapes behavior.</strong></p>
+  <ul>
+    <li>This is why the same base capability can ship as a cautious assistant or a terse coding agent — different alignment, different product.</li>
+    <li>Side effects exist: alignment can make models agreeable to a fault ("sycophancy") — one more reason your review agent is prompted adversarially, and why the final gate is an engineer.</li>
+  </ul>
+  <div class="auto"><span class="nlabel">Automotive analogy</span>Pre-training is the powertrain; RLHF is calibration and drivability tuning. Same engine, completely different pedal feel — and mis-calibration is a real failure class in both worlds.</div>
+</section>
+
+<section class="slide">
+  <div class="trace"><span class="rid">B1-LIM-001</span><span>§8 · Limits of a Raw LLM</span></div>
+  <h2>§8 What a Raw LLM Still Cannot Do</h2>
+  <p class="lead">Every limitation below is structural — a direct consequence of "frozen weights predicting tokens" — and every one of them is what agents were invented to fix.</p>
+  <table>
+    <tr><th>Limitation</th><th>Root cause</th><th>The fix (→ §9–§12)</th></tr>
+    <tr><td>Hallucination</td><td>Reconstruction from compressed statistics; no source lookup; trained to always produce fluent output</td><td>Retrieval / grounding in real files + deterministic validators</td></tr>
+    <tr><td>Knowledge cutoff</td><td>Weights frozen at training time</td><td>Tools: search, file access, live data</td></tr>
+    <tr><td>Statelessness</td><td>No persistence between API calls; "chat history" is just re-sent text</td><td>External memory (files, logs, databases)</td></tr>
+    <tr><td>Cannot act</td><td>Output channel is text only</td><td>Function calling / tool execution</td></tr>
+    <tr><td>Finite context</td><td>Window is large but bounded; attention degrades over very long inputs ("lost in the middle")</td><td>Context engineering: retrieval, summarization, structure</td></tr>
+    <tr><td>Weak self-verification</td><td>The same distribution that generated an error tends to re-generate it</td><td>External checks: run the code, run the schema validator, adversarial reviewer</td></tr>
+  </table>
+  <div class="note"><span class="nlabel">Key teaching point</span>Hallucination is not a bug being patched out next release — it is the price of generalization from compression. Engineering answer: never let unverified generation reach a safety-relevant artifact. Wrap the probabilistic core in deterministic gates. This one sentence is the design philosophy of the entire AutomotiveAgent-SYS3 repo.</div>
+</section>
+
+<section class="slide">
+  <div class="trace"><span class="rid">B1-TOL-001</span><span>§9 · Tool Use</span></div>
+  <h2>§9 Function Calling: Giving the Model Hands</h2>
+  <p>The mechanism (standardized across vendors ~2023) is simpler than it sounds. You describe available tools in the request; the model, mid-generation, can emit a <strong>structured call instead of prose</strong>; your harness executes it and feeds the result back; generation continues with real data in context.</p>
+  <pre><code>1 → model   TOOLS: [{ name: "validate_requirement",
+                      params: { file: "string" } }]
+            USER:  "Validate the gPTP sync requirement draft."
+
+2 ← model   { tool_call: "validate_requirement",
+              args: { file: "reqs/gptp_sync.yaml" } }
+
+3   harness runs:  python scripts/validate_req.py reqs/gptp_sync.yaml
+    result:  "FAIL: field 'asil' — value 'QM-B' not in enum [QM,A,B,C,D]"
+
+4 → model   &lt;tool result inserted into context&gt;
+5 ← model   "The ASIL field is invalid — it must be a single level.
+             Given the decomposition in the TSC, correcting to 'B'..."</code></pre>
+  <ul>
+    <li><strong>The model never executes anything.</strong> It only <em>requests</em>. The harness owns execution, permissions, and sandboxing — the security boundary lives outside the model, which is why agent harnesses ask before running shell commands.</li>
+    <li><strong>Tool descriptions are prompts.</strong> The model chooses tools by reading their names and descriptions. Vague description → wrong tool choice. Writing good tool specs is API design, a skill your team already has.</li>
+    <li><strong>Results consume context.</strong> A tool that dumps 10,000 lines of log into the window drowns the task. Good tools return summaries and pointers — same discipline as good diagnostic services.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <div class="trace"><span class="rid">B1-RCT-001</span><span>§10 · ReAct &amp; the Agent Loop</span></div>
+  <h2>§10 ReAct: Reasoning + Acting in a Loop</h2>
+  <p>ReAct (Yao et al., 2022) supplied the missing control structure: alternate <strong>Thought → Action → Observation</strong> until the task is done. Reasoning steers which tool to use; observations correct the reasoning. A real trace from the kind of task you'll demo in Block 3:</p>
+  <pre><code>TASK: Draft a SYS.3 requirement for gPTP Pdelay timeout handling.
+
+THOUGHT  I need project conventions and the gPTP feature spec first.
+ACTION   read project-context/conventions.md
+OBSERV.  Timing constraints phrased as "within &lt;X&gt; ms"; IDs via script.
+THOUGHT  Now the domain facts on Pdelay.
+ACTION   read knowledge-base/features/gptp.md
+OBSERV.  Pdelay interval 1 s; neighbor rate ratio; timeout ⇒ port state change.
+ACTION   run scripts/gen_id.py --feature GPTP        → REQ-SYS3-GPTP-0217
+THOUGHT  Draft in canonical YAML, then verify.
+ACTION   write reqs/gptp_pdelay_timeout.yaml
+ACTION   run scripts/validate_req.py …               → PASS
+FINAL    Requirement REQ-SYS3-GPTP-0217 drafted and schema-valid.</code></pre>
+  <p>Notice what the loop bought us: the model <strong>looked up</strong> conventions instead of assuming, <strong>delegated</strong> ID generation to a script, and <strong>proved</strong> schema validity before finishing. None of that is model magic — it's loop + tools + context, i.e. the four ingredients.</p>
+  <div class="auto"><span class="nlabel">Automotive analogy</span>This is closed-loop control. A raw LLM is feed-forward: command in, output out, errors uncorrected. An agent adds the feedback path — sensor (observation), controller (reasoning), actuator (tool call) — and iterates to setpoint (validator PASS). You have tuned enough PI loops to know why feedback beats open-loop on every disturbance.</div>
+  <p><strong>2025–2026 refinement:</strong> frontier models now do extended internal reasoning ("thinking") before acting, and harnesses add planning modes, sub-agents, and checkpointing. The skeleton remains exactly the ReAct loop above.</p>
+</section>
+
+<section class="slide">
+  <div class="trace"><span class="rid">B1-MEM-001</span><span>§11 · Memory &amp; Context Engineering</span></div>
+  <h2>§11 Memory and Context Engineering</h2>
+  <p class="lead">If weights are ROM and the context window is RAM, then agent memory is the file system — and context engineering is deciding what gets paged in, when.</p>
+  <h3>The context budget of a single agent call</h3>
+  <div class="diagram">┌──────────────────────────── CONTEXT WINDOW ────────────────────────────┐
+│ system / agent instructions      ← .github/agents/*.md   (who you are) │
+│ auto-loaded domain instructions  ← .github/instructions/ (the rules)   │
+│ retrieved knowledge              ← knowledge-base/…      (the facts)   │
+│ project memory                   ← project-context/LEARNINGS, ADRs     │
+│ conversation so far + tool results                                     │
+│ the actual task                                                        │
+└────────────────────────────────────────────────────────────────────────┘</div>
+  <ul>
+    <li><strong>Retrieval beats stuffing.</strong> Don't inject everything; teach the agent where truth lives and let it read on demand (the ReAct trace in §10 did exactly this). RAG — embedding-based semantic search over documents — is the scaled-up version of the same idea.</li>
+    <li><strong>Memory must be written, not wished for.</strong> Models remember nothing between sessions. Anything worth keeping is written to disk deliberately — <code>/record-learning</code> appending to LEARNINGS is memory <em>as an engineering artifact</em>: reviewable, diffable, in git.</li>
+    <li><strong>Position matters.</strong> Long contexts suffer "lost in the middle" — put critical rules early, the task late, and prefer structure (headings, schemas) over walls of prose. Instructions files exist so this layout is automatic, not tribal knowledge.</li>
+    <li><strong>Compaction.</strong> Long agent sessions summarize their own history to reclaim window — lossy, so durable facts belong in files, not in chat history.</li>
+  </ul>
+  <div class="note"><span class="nlabel">Key teaching point</span>Teams that win with agents are not the ones with the best prompts — they're the ones with the best-curated context: clean knowledge files, enforced schemas, and a living LEARNINGS log. Prompting is easy; librarianship is the moat.</div>
+</section>
+
+<section class="slide">
+  <div class="trace"><span class="rid">B1-MCP-001</span><span>§12 · MCP &amp; Harnesses</span></div>
+  <h2>§12 MCP and the 2026 Production Stack</h2>
+  <h3>Model Context Protocol</h3>
+  <p>Before MCP (Anthropic, Nov 2024; since adopted industry-wide), every assistant × every tool needed a custom integration — an N×M explosion. MCP standardizes the plug: a <strong>server</strong> exposes tools/resources/prompts over a defined protocol; any MCP-capable <strong>client</strong> (Claude Code, Copilot/VS Code, desktop apps) can use them.</p>
+  <div class="diagram">   AGENT (client)  ──MCP──▶  server: file system
+                   ──MCP──▶  server: git / GitHub
+                   ──MCP──▶  server: JIRA / Codebeamer (when IT allows)
+                   ──MCP──▶  server: your own — a Python file away</div>
+  <p>Think "AUTOSAR for agent integrations": standardized interfaces so components from different vendors compose. Note our repo deliberately <em>doesn't</em> require MCP servers for ALM tools — the offline import pipeline is the corporate-network-friendly alternative. Same capability, different integration constraint.</p>
+  <h3>The harness layer</h3>
+  <table>
+    <tr><th>Layer</th><th>Role</th><th>Automotive mapping</th></tr>
+    <tr><td>Model API</td><td>Reasoning per call</td><td>The SoC</td></tr>
+    <tr><td>Harness (Copilot agent mode, Claude Code)</td><td>The loop: tool execution, permissions, file edits, checkpoints</td><td>BSW + RTE: scheduling, watchdog, safe I/O</td></tr>
+    <tr><td>Configuration (agents.md, prompts, instructions, skills)</td><td>Behavior definition, versioned in git</td><td>ECU extract / configuration</td></tr>
+    <tr><td>Your repo content</td><td>Knowledge, rules, memory, validators</td><td>The application layer — your actual value</td></tr>
+  </table>
+  <p>This layering is why "which framework?" matters less than people think: harnesses are increasingly interchangeable (the repo proves it by serving two), while the configuration and content layers transfer.</p>
+</section>
+
+<section class="slide">
+  <div class="trace"><span class="rid">B1-SAF-001</span><span>§13 · Agents Meet ISO 26262</span></div>
+  <h2>§13 Agents in a Functional-Safety Culture</h2>
+  <p class="lead">The honest question from any safety engineer: "You want a probabilistic text generator near my ASIL-D work products?" The honest answer: yes — in the same place we already put humans: behind verification.</p>
+  <ul>
+    <li><strong>Agents draft; they do not release.</strong> Every output lands in the same gate sequence as human work: schema validation → adversarial agent review → engineer review → tool-supported baseline. The confirmation-measure logic of ISO 26262 already assumes fallible authors; it does not care whether the author's errors are carbon- or silicon-based, only that the measures catch them.</li>
+    <li><strong>Determinism where it counts.</strong> ID generation, schema compliance, export formatting: scripts. The model handles ambiguity and language; the pipeline handles correctness-by-construction. (T-classification instincts from your tool-qualification work apply directly: the validator is the tool with the high TCL, and it's 200 lines of testable Python.)</li>
+    <li><strong>Traceability improves, oddly.</strong> Agent context is explicit and versioned — you can show <em>exactly</em> which knowledge files, rules, and learnings produced a draft. Try reconstructing that for a human's Tuesday afternoon.</li>
+    <li><strong>Real risks, named.</strong> Plausible-but-wrong domain claims (mitigate: knowledge-base grounding + review), stale knowledge files (mitigate: ownership + review cadence), over-trust as output quality rises (mitigate: keep review effort metrics, rotate reviewers), and confidentiality (mitigate: enterprise model endpoints, offline import pipeline, no requirement text in public tools).</li>
+  </ul>
+  <div class="note"><span class="nlabel">Position to state in the room</span>"We are not automating engineering judgment. We are automating the transcription, formatting, cross-checking, and first-draft work that currently consumes the hours in which engineering judgment should happen."</div>
+</section>
+
+<section class="slide">
+  <div class="trace"><span class="rid">B1-GLS-001</span><span>§14 · Glossary</span></div>
+  <h2>§14 Glossary</h2>
+  <table>
+    <tr><th>Term</th><th>Meaning</th></tr>
+    <tr><td>Token</td><td>Sub-word unit the model reads/writes; unit of cost and context length</td></tr>
+    <tr><td>Embedding</td><td>Learned vector representing a token; geometry ≈ meaning</td></tr>
+    <tr><td>Attention</td><td>Mechanism letting each token retrieve relevant info from all others (Q/K/V)</td></tr>
+    <tr><td>Transformer</td><td>Architecture of stacked attention + feed-forward blocks (2017)</td></tr>
+    <tr><td>Autoregressive</td><td>Generating one token at a time, each conditioned on all previous</td></tr>
+    <tr><td>Pre-training</td><td>Next-token prediction over massive corpora; builds capability</td></tr>
+    <tr><td>Scaling laws</td><td>Predictable loss improvement with compute/params/data</td></tr>
+    <tr><td>In-context learning</td><td>Task acquisition from examples in the prompt, no weight change</td></tr>
+    <tr><td>RLHF / RLAIF / DPO</td><td>Alignment methods shaping behavior from (human/AI) preferences</td></tr>
+    <tr><td>Hallucination</td><td>Fluent output not grounded in any source; structural, mitigated by grounding + gates</td></tr>
+    <tr><td>Context window</td><td>Max tokens per call — the model's working memory (RAM, not disk)</td></tr>
+    <tr><td>Function calling</td><td>Model emits structured tool requests; harness executes</td></tr>
+    <tr><td>ReAct</td><td>Thought → Action → Observation loop; the agent skeleton</td></tr>
+    <tr><td>RAG</td><td>Retrieval-augmented generation — fetch relevant documents into context</td></tr>
+    <tr><td>MCP</td><td>Model Context Protocol — standard interface between agents and tools/data</td></tr>
+    <tr><td>Harness</td><td>The runtime around the model: loop, tools, permissions (Copilot, Claude Code)</td></tr>
+    <tr><td>Agent</td><td>Model + tools + context + memory, run in a loop toward a task</td></tr>
+  </table>
+</section>
+
+<section class="slide" style="border-bottom:none">
+  <div class="trace"><span class="rid">B1-CHK-001</span><span>§14 · Self-Check</span></div>
+  <h2>Self-Check — Can You Answer These Cold?</h2>
+  <ol>
+    <li>Why does attention solve the long-range dependency problem that killed RNNs — and what does it cost? <em>(Direct token-to-token lookup in one hop; cost: compute grows with sequence length², and order must be re-injected via position encodings.)</em></li>
+    <li>Why does a model trained only to predict the next token end up "knowing" ISO 26262 vocabulary? <em>(Compression: predicting standards-adjacent text well requires internalizing its facts and structure.)</em></li>
+    <li>Your colleague says "the model learned from my corrections yesterday." What's really happening? <em>(Nothing persisted in weights; either the text is still in context, or a memory file was written — check which.)</em></li>
+    <li>Why must requirement IDs come from a script rather than the model? <em>(IDs are multi-token strings; sampling can corrupt them; determinism is free via Python.)</em></li>
+    <li>Name the four ingredients of an agent and point to each in AutomotiveAgent-SYS3. <em>(Model — Copilot/Claude selection; Tools — scripts/, commands/; Context — knowledge-base/, rules/, instructions/; Memory — project-context/.)</em></li>
+    <li>Where does the security boundary sit in function calling, and why does that matter for corporate deployment? <em>(In the harness, not the model — the model only requests; execution, permissions, and sandboxing are yours to govern.)</em></li>
+    <li>Give the one-sentence answer to "how can probabilistic AI coexist with ISO 26262?" <em>(Probabilistic drafting wrapped in deterministic gates, with the engineer as releasing authority — same confirmation-measure logic we apply to fallible humans.)</em></li>
+  </ol>
+  <p class="lead" style="margin-top:26px">If all seven come easily, you're ready to teach Block 1 — not just present it.</p>
+</section>
+
+</body>
+</html>

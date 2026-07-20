@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agentic AI for Automotive Systems Engineering — 6-Hour Hands-On Session</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FAFBFC; --ink:#16191D; --muted:#5A6472;
+  --accent:#D64500; --slate:#274060; --line:#D9DEE4; --codebg:#F1F3F5;
+  --ok:#1B7A3D; --warn:#B7791F;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:15px;line-height:1.55}
+.slide{max-width:960px;margin:0 auto;padding:48px 40px 56px;border-bottom:1px solid var(--line);page-break-after:always;break-after:page}
+.trace{display:flex;justify-content:space-between;align-items:baseline;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:26px}
+.trace .rid{color:var(--accent);font-weight:600}
+h1,h2,h3{font-family:'Archivo',sans-serif;letter-spacing:-.01em}
+h1{font-size:44px;font-weight:800;line-height:1.08;margin-bottom:14px}
+h2{font-size:30px;font-weight:800;line-height:1.15;margin-bottom:16px}
+h3{font-size:17px;font-weight:700;margin:22px 0 8px;color:var(--slate)}
+p{margin-bottom:12px;max-width:76ch}
+.lead{font-size:18px;color:var(--muted);max-width:70ch}
+ul,ol{margin:0 0 14px 22px}
+li{margin-bottom:6px;max-width:74ch}
+strong{font-weight:600}
+code,.mono{font-family:'IBM Plex Mono',monospace;font-size:.92em}
+code{background:var(--codebg);padding:1px 5px;border-radius:3px}
+pre{background:var(--codebg);border:1px solid var(--line);border-left:3px solid var(--slate);padding:14px 16px;overflow-x:auto;margin:12px 0 16px;font-size:13px;line-height:1.5}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:12px 0 18px;font-size:13.5px}
+th{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em;text-align:left;color:var(--muted);border-bottom:2px solid var(--ink);padding:7px 10px 7px 0}
+td{border-bottom:1px solid var(--line);padding:8px 10px 8px 0;vertical-align:top}
+td:first-child{font-weight:600}
+.note{border:1px solid var(--line);border-left:3px solid var(--accent);background:#FFF;padding:12px 16px;margin:16px 0;font-size:13.5px}
+.note .nlabel{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:5px;font-weight:600}
+.timebadge{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;color:#fff;background:var(--slate);padding:3px 10px;border-radius:2px;margin-bottom:14px}
+.kv{display:grid;grid-template-columns:180px 1fr;gap:6px 18px;margin:14px 0}
+.kv dt{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding-top:2px}
+.kv dd{margin:0}
+.pill{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:11px;border:1px solid var(--line);padding:2px 8px;border-radius:2px;margin:0 6px 6px 0;background:#fff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media(max-width:720px){.grid2{grid-template-columns:1fr}.kv{grid-template-columns:1fr}h1{font-size:32px}h2{font-size:24px}.slide{padding:32px 20px 40px}}
+.cover{min-height:92vh;display:flex;flex-direction:column;justify-content:center}
+.cover .sub{font-family:'IBM Plex Mono',monospace;color:var(--accent);font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:18px;font-weight:600}
+.cover .meta{margin-top:36px;border-top:2px solid var(--ink);padding-top:16px;display:flex;gap:40px;flex-wrap:wrap;font-size:13px}
+.cover .meta div span{display:block;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px}
+.timeline{border-left:2px solid var(--ink);margin:18px 0 6px 6px;padding-left:0}
+.tl-item{position:relative;padding:0 0 18px 26px}
+.tl-item::before{content:'';position:absolute;left:-7px;top:4px;width:12px;height:12px;background:var(--paper);border:3px solid var(--accent);border-radius:50%}
+.tl-item .yr{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:13px;color:var(--accent)}
+.tl-item h4{font-family:'Archivo',sans-serif;font-size:15px;font-weight:700;margin:2px 0 3px}
+.tl-item p{font-size:13.5px;color:#333;margin-bottom:0}
+.diagram{font-family:'IBM Plex Mono',monospace;font-size:12.5px;line-height:1.45;background:var(--codebg);border:1px solid var(--line);padding:16px 18px;overflow-x:auto;margin:12px 0 16px;white-space:pre}
+@media print{
+  body{font-size:12px}
+  .slide{border-bottom:none;padding:24px 8px}
+  .cover{min-height:auto}
+  a{color:var(--ink);text-decoration:none}
+}
+a{color:var(--slate)}
+.toc td:first-child{font-family:'IBM Plex Mono',monospace;font-weight:600;color:var(--accent);white-space:nowrap}
+</style>
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<section class="slide cover">
+  <div class="sub">Hands-On Training Session · 6 Hours</div>
+  <h1>Agentic AI for Automotive<br>Systems Engineering</h1>
+  <p class="lead">From the Transformer to production agent harnesses — and a working ASPICE SYS.2/SYS.3 requirements agent on the Qualcomm SA8620P ADAS platform, built on GitHub Copilot and Claude Code.</p>
+  <div class="meta">
+    <div><span>Reference project</span>AutomotiveAgent-SYS3</div>
+    <div><span>Platform</span>SA8620P · QNX 8.0 · Adaptive AUTOSAR</div>
+    <div><span>Format</span>Lecture + live demo + mini-hackathon</div>
+    <div><span>Audience</span>Systems &amp; SW engineers</div>
+  </div>
+</section>
+
+<!-- ============ AGENDA ============ -->
+<section class="slide">
+  <div class="trace"><span class="rid">AGT-AGD-001</span><span>Session Agenda</span></div>
+  <h2>Agenda — Six Hours, Six Blocks</h2>
+  <table class="toc">
+    <tr><th>Time</th><th>Block</th><th>Content</th></tr>
+    <tr><td>09:00–10:00</td><td>1 · Foundations</td><td>From Transformers to agents — the 9-year arc that got us here</td></tr>
+    <tr><td>10:00–11:00</td><td>2 · Architecture</td><td>Anatomy of an agent, orchestration patterns, model selection</td></tr>
+    <tr><td>11:10–12:25</td><td>3 · Walkthrough</td><td>AutomotiveAgent-SYS3 — folder structure, agents, live demo</td></tr>
+    <tr><td>12:25–13:10</td><td>Lunch</td><td>—</td></tr>
+    <tr><td>13:10–13:40</td><td>4 · Setup</td><td>Clone, configure Copilot, verify agents respond</td></tr>
+    <tr><td>13:40–15:20</td><td>5 · Hackathon</td><td>Teams build a small agent for their own daily work</td></tr>
+    <tr><td>15:20–15:50</td><td>6 · Demos</td><td>Team demos, peer review, roadmap, close-out</td></tr>
+  </table>
+  <div class="note"><span class="nlabel">Speaker note</span>State the ground rule up front: this is a laptop-open session. Everyone should have VS Code + GitHub Copilot installed and a working GitHub account before Block 3 ends.</div>
+</section>
+
+<!-- ============ BLOCK 1 ============ -->
+<section class="slide">
+  <div class="trace"><span class="rid">AGT-TRN-001</span><span>Block 1 · Foundations</span></div>
+  <span class="timebadge">BLOCK 1 · 60 MIN</span>
+  <h2>Why Are We Here?</h2>
+  <p class="lead">A systems engineer on an ADAS program spends most of the week not engineering, but transcribing engineering into tools.</p>
+  <ul>
+    <li>Writing and rewriting SYS.2/SYS.3 requirements into Codebeamer field schemas</li>
+    <li>Keeping traceability matrices alive across requirements, architecture, and tests</li>
+    <li>Reviewing colleagues' requirements against ASPICE and ISO 26262 checklists</li>
+    <li>Normalizing exports between Codebeamer, JIRA, and Confluence</li>
+  </ul>
+  <p>All of this is <strong>language work with strict rules</strong> — exactly what large language models became good at, and exactly what agents can now execute end-to-end. Today: understand how, see a working system, then build your own.</p>
+</section>
+
+<section class="slide">
+  <div class="trace"><span class="rid">AGT-TRN-002</span><span>Block 1 · Foundations</span></div>
+  <h2>The Nine-Year Arc: Transformer → Agent</h2>
+  <div class="timeline">
+    <div class="tl-item"><span class="yr">2017</span><h4>"Attention Is All You Need"</h4><p>The Transformer replaces recurrence with self-attention. Every token can attend to every other token in parallel — training scales with hardware, and sequence understanding stops degrading with distance.</p></div>
+    <div class="tl-item"><span class="yr">2018–2019</span><h4>Pre-training era: GPT &amp; BERT</h4><p>Two branches: BERT (encoder, understanding) and GPT (decoder, generation). The recipe emerges — pre-train on internet-scale text, fine-tune per task.</p></div>
+    <div class="tl-item"><span class="yr">2020</span><h4>GPT-3: in-context learning</h4><p>At 175B parameters, task-specific fine-tuning becomes optional. Show the model examples in the prompt and it generalizes. "Prompting" is born.</p></div>
+    <div class="tl-item"><span class="yr">2022</span><h4>RLHF &amp; instruction following</h4><p>InstructGPT/ChatGPT: models trained with human feedback follow instructions instead of merely continuing text. LLMs become usable by non-specialists overnight.</p></div>
+    <div class="tl-item"><span class="yr">2022–2023</span><h4>ReAct + function calling</h4><p>ReAct interleaves <em>Reasoning</em> and <em>Acting</em>: think → call a tool → observe → think again. Vendors add structured function calling. The model can now <strong>do</strong> things, not just say things.</p></div>
+    <div class="tl-item"><span class="yr">2024</span><h4>Agent harnesses &amp; MCP</h4><p>Frameworks industrialize the loop: file editing, terminal use, multi-step planning. The Model Context Protocol (MCP) standardizes how models connect to tools and data — a "USB port" for agent integrations.</p></div>
+    <div class="tl-item"><span class="yr">2025–2026</span><h4>Agentic engineering goes mainstream</h4><p>Claude Code, GitHub Copilot custom agents, AGENTS.md conventions, skills, sub-agents. Agents stop being demos and start closing tickets — including, today, drafting your SYS.3 requirements.</p></div>
+  </div>
+  <div class="note"><span class="nlabel">Speaker note</span>Analogy for this audience: 2017–2022 is like getting a powerful new ECU with no I/O. 2023 function calling is wiring up the CAN transceiver. 2024+ harnesses are the full AUTOSAR stack around it — scheduling, diagnostics, persistence.</div>
+</section>
+
+<section class="slide">
+  <div class="trace"><span class="rid">AGT-TRN-003</span><span>Block 1 · Foundations</span></div>
+  <h2>LLM vs. Agent — The Critical Distinction</h2>
+  <div class="grid2">
+    <div>
+      <h3>A raw LLM</h3>
+      <ul>
+        <li>Stateless: forgets everything between calls</li>
+        <li>One-shot: prompt in → text out</li>
+        <li>No access to your files, tools, or systems</li>
+        <li>Cannot verify its own output</li>
+      </ul>
+    </div>
+    <div>
+      <h3>An agent</h3>
+      <ul>
+        <li>Runs a <strong>loop</strong>: plan → act → observe → repeat</li>
+        <li>Calls <strong>tools</strong>: shell, files, validators, APIs</li>
+        <li>Carries <strong>context</strong>: instructions, knowledge, memory</li>
+        <li>Self-corrects: runs the validator, reads the error, fixes it</li>
+      </ul>
+    </div>
+  </div>
+  <div class="diagram">            ┌─────────────────────────────────────┐
+            │              AGENT LOOP             │
+            │                                     │
+  Task ──▶  │   ┌──────┐   ┌───────┐   ┌───────┐ │
+            │   │ Plan │──▶│  Act  │──▶│Observe│ │  ──▶ Result
+            │   └──────┘   └───┬───┘   └───┬───┘ │
+            │       ▲          │           │     │
+            │       └──────────┴───────────┘     │
+            └────────────────┬────────────────────┘
+                             │ tools
+              ┌──────────────┼────────────────┐
+              ▼              ▼                ▼
+         file system     validators       shell / APIs
+         (read/write)    (schema check)   (scripts, git)</div>
+  <p><strong>One-line definition:</strong> an agent is a model that uses tools in a loop, guided by context, to complete a task — not answer a question.</p>
+</section>
+
+<section class="slide">
+  <div class="trace"><span class="rid">AGT-TRN-004</span><span>Block 1 · Foundations</span></div>
+  <h2>The Four Ingredients of Every Agent</h2>
+  <table>
+    <tr><th>Ingredient</th><th>What it is</th><th>In AutomotiveAgent-SYS3</th></tr>
+    <tr><td>Model</td><td>The reasoning engine (Claude, GPT, Gemini…)</td><td>Selected per agent in Copilot / Claude Code</td></tr>
+    <tr><td>Tools</td><td>Actions the model may take</td><td><code>scripts/</code> validators, ID generator, CB formatter, <code>commands/</code> shell automation</td></tr>
+    <tr><td>Context</td><td>What the model is told before it starts</td><td><code>.github/instructions/</code>, <code>knowledge-base/</code>, <code>rules/</code></td></tr>
+    <tr><td>Memory</td><td>What persists across sessions</td><td><code>project-context/</code>: LEARNINGS log, ADRs, conventions</td></tr>
+  </table>
+  <p>Every agent framework — Copilot, Claude Code, LangGraph, CrewAI — is a different packaging of these same four ingredients. Learn the ingredients once and every framework becomes readable.</p>
+  <div class="note"><span class="nlabel">Speaker note</span>This table is the mental model for the whole day. Refer back to it in Block 3 ("which ingredient is this folder?") and in the hackathon ("your agent needs all four — which are you missing?").</div>
+</section>
+
+<section class="slide">
+  <div class="trace"><span class="rid">AGT-TRN-005</span><span>Block 1 · Foundations</span></div>
+  <h2>Context Is the Product</h2>
+  <p class="lead">Models are commodities you rent. Your context — domain knowledge, rules, memory — is the asset you own and improve.</p>
+  <ul>
+    <li><strong>The context window is RAM, not disk.</strong> Everything the model "knows" about your project must fit in the window for that session. What doesn't fit must be retrievable on demand.</li>
+    <li><strong>Instructions ≠ knowledge.</strong> Instructions say <em>how to behave</em> ("requirements must be solution-free"). Knowledge says <em>what is true</em> ("SA8620P routes gPTP through the 88Q5050 switch").</li>
+    <li><strong>Memory beats re-explaining.</strong> A LEARNINGS log that captures every correction means the agent makes each mistake once, project-wide — not once per engineer per week.</li>
+    <li><strong>Garbage in, confident garbage out.</strong> An agent with wrong context doesn't fail loudly — it produces plausible, well-formatted, wrong requirements. Review gates stay mandatory.</li>
+  </ul>
+  <div class="note"><span class="nlabel">Discussion prompt (5 min)</span>Ask the room: "What context would an agent need to write one valid SYS.3 requirement for our project?" Collect answers on a whiteboard — they will independently reconstruct the repo's folder structure. Reveal that in Block 3.</div>
+</section>
+
+<!-- ============ BLOCK 2 ============ -->
+<section class="slide">
+  <div class="trace"><span class="rid">AGT-ARC-001</span><span>Block 2 · Architecture &amp; Orchestration</span></div>
+  <span class="timebadge">BLOCK 2 · 60 MIN</span>
+  <h2>Orchestration Patterns</h2>
+  <p class="lead">One agent is a tool. Multiple coordinated agents are a workflow. The pattern you choose is an architecture decision — treat it like one.</p>
+  <table>
+    <tr><th>Pattern</th><th>Shape</th><th>Use when</th><th>Risk</th></tr>
+    <tr><td>Single agent</td><td>One agent, all tools</td><td>Task fits one skill set</td><td>Context bloat, jack-of-all-trades drift</td></tr>
+    <tr><td>Router → specialists</td><td>Dispatcher picks the right expert</td><td>Distinct task types (draft vs. review vs. safety)</td><td>Misrouting; overlap between specialists</td></tr>
+    <tr><td>Planner–executor</td><td>One plans, others execute steps</td><td>Long multi-step work (import → normalize → validate)</td><td>Plans go stale mid-execution</td></tr>
+    <tr><td>Generator–reviewer</td><td>One drafts, an adversary critiques</td><td>Quality-gated output — requirements!</td><td>Reviewer rubber-stamps if prompts too soft</td></tr>
+    <tr><td>Pipeline</td><td>Fixed sequence, artifact handoff</td><td>Deterministic workflows, CI-like</td><td>Rigid; errors propagate downstream</td></tr>
+  </table>
+  <p>Real systems mix patterns. AutomotiveAgent-SYS3 is <strong>router → specialists</strong> (you pick the agent) combined with <strong>generator–reviewer</strong> (requirements engineer drafts, reviewer critiques) on a shared knowledge base.</p>
+</section>
+
+<section class="slide">
+  <div class="trace"><span class="rid">AGT-ARC-002</span><span>Block 2 · Architecture &amp; Orchestration</span></div>
+  <h2>Our Orchestration, Concretely</h2>
+  <div class="diagram">                        ENGINEER (router + final authority)
+                                      │
+        ┌──────────────┬──────────────┼───────────────┬─────────────┐
+        ▼              ▼              ▼               ▼             │
+ @sys3-requirements  @system-      @requirements   @safety-        │
+ -engineer           architect     -reviewer       analyst         │
+ SYS.2/SYS.3 drafts  ARC views,    ASPICE + CB     TSC, ASIL       │
+                     ara::com IF   compliance      decomposition   │
+        │              │              │               │            │
+        └──────────────┴──────┬───────┴───────────────┘            │
+                              ▼                                    │
+              SHARED CONTEXT (all agents read the same truth)      │
+   knowledge-base/ · rules/ · project-context/ · .github/instructions/
+                              │
+                              ▼
+              TOOLS: scripts/ validators · ID gen · CB export
+                              │
+                              ▼
+        imports/  inbox ─▶ normalized ─▶ archive   (Codebeamer/JIRA/Confluence)</div>
+  <ul>
+    <li><strong>The human is the orchestrator.</strong> No autonomous multi-agent hand-offs — deliberate, because requirements carry ASIL liability. The engineer routes, the engineer signs off.</li>
+    <li><strong>Agents share context, not chat history.</strong> Coordination happens through the file system: the reviewer reads what the drafter wrote to disk. Same principle as ECUs coordinating via signals, not shared memory.</li>
+    <li><strong>Tools enforce, prompts suggest.</strong> The schema validator is a script — deterministic, testable. Never encode a hard rule only in prose if a script can enforce it.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <div class="trace"><span class="rid">AGT-ARC-003</span><span>Block 2 · Architecture &amp; Orchestration</span></div>
+  <h2>Model Selection per Agent Task</h2>
+  <p class="lead">Match model capability to task risk and reasoning depth — the same way you match ASIL to hazard, not "maximum everywhere."</p>
+  <table>
+    <tr><th>Task class</th><th>Examples here</th><th>Model tier</th><th>Why</th></tr>
+    <tr><td>Deep reasoning, safety-relevant</td><td>TSC drafting, ASIL decomposition, trade studies, SYS.2 derivation</td><td>Frontier (Claude Opus-class, GPT-5-class)</td><td>Multi-constraint reasoning; a subtle error is expensive; volume is low</td></tr>
+    <tr><td>Structured generation</td><td>SYS.3 requirement drafting, ARC views, ara::com interface specs</td><td>Strong mid-tier (Claude Sonnet-class)</td><td>Well-scaffolded by rules + templates; best cost/quality balance; the daily workhorse</td></tr>
+    <tr><td>Review &amp; critique</td><td><code>/req-review</code>, verification criteria checks</td><td>Strong mid-tier — different "persona" than the drafter</td><td>Critique needs skepticism, not creativity; adversarial framing matters more than raw model size</td></tr>
+    <tr><td>Mechanical transforms</td><td>Import normalization, CB field formatting, ID generation</td><td>Fast/small tier — or no model at all (Python)</td><td>Deterministic scripts beat any model for pure format work</td></tr>
+  </table>
+  <div class="note"><span class="nlabel">Rules of thumb</span>1) If a Python script can do it, don't use a model. 2) Escalate model tier with ambiguity, not with document length. 3) Benchmark on <em>your</em> artifacts — ten of your real requirements reveal more than any leaderboard. 4) Re-evaluate quarterly; tiers shift fast.</div>
+</section>
+
+<section class="slide">
+  <div class="trace"><span class="rid">AGT-ARC-004</span><span>Block 2 · Architecture &amp; Orchestration</span></div>
+  <h2>Copilot Custom Agents — How the Harness Works</h2>
+  <p>GitHub Copilot loads agent definitions from your repository. Each agent is a Markdown file with front-matter — no code required:</p>
+  <pre><code>.github/agents/sys3-requirements-engineer.md
+---
+name: sys3-requirements-engineer
+description: Drafts SYS.2/SYS.3 requirements for SA8620P
+tools: ['codebase', 'terminal', 'editFiles']
+---
+You are a senior automotive systems engineer...
+Always: consult project-context/ before starting;
+draft in canonical YAML; run scripts/validate_req.py;
+never invent signal names — look them up in knowledge-base/.</code></pre>
+  <ul>
+    <li><strong>Invocation:</strong> <code>@sys3-requirements-engineer</code> in Copilot Chat routes the conversation to that agent with its instructions and tool grants.</li>
+    <li><strong>Prompt files</strong> (<code>.github/prompts/*.prompt.md</code>) become slash commands: <code>/sys3-gptp</code>, <code>/req-review</code> — reusable, versioned, reviewable in PRs like any other engineering artifact.</li>
+    <li><strong>Instructions files</strong> (<code>.github/instructions/</code>) auto-load by file pattern — domain context is injected without anyone remembering to paste it.</li>
+    <li><strong>Claude Code parity:</strong> the same repo serves Claude Code via <code>CLAUDE.md</code>/<code>AGENTS.md</code> and <code>.claude/agents/</code> — one knowledge base, two harnesses. Prompts are portable; the knowledge is the moat.</li>
+  </ul>
+</section>
+
+<!-- ============ BLOCK 3 ============ -->
+<section class="slide">
+  <div class="trace"><span class="rid">AGT-WLK-001</span><span>Block 3 · Repository Walkthrough</span></div>
+  <span class="timebadge">BLOCK 3 · 75 MIN</span>
+  <h2>AutomotiveAgent-SYS3 — The Folder Structure</h2>
+  <pre><code>.github/
+├── agents/          ← WHO: 4 Copilot specialist agents
+├── instructions/    ← Auto-loaded domain context (schema, architecture, tools)
+└── prompts/         ← Slash commands (/sys3-gptp, /req-review, /arch-view…)
+
+commands/            ← Shell automation: ID gen, CB export, validation, import
+docs/                ← Writing guide, workflow, CB import guide
+imports/             ← Offline tool exchange: inbox → normalized → archive
+knowledge-base/      ← WHAT IS TRUE:
+├── standards/       ←   ASPICE SYS.2/SYS.3, ISO 26262
+├── features/        ←   gPTP, HTP orchestration, TSC deep dives + req banks
+├── architecture/    ←   Platform decomposition, ara::com services, allocation
+└── tools/           ←   Codebeamer, JIRA, Confluence reference
+project-context/     ← WHAT WE LEARNED: conventions, LEARNINGS log, ADRs
+rules/               ← HOW TO WRITE: authoring rules per artifact type
+scripts/             ← Python: validators, ID generator, CB formatter, importers
+skills/              ← Copilot + Claude Code skill definitions
+CLAUDE.md, AGENTS.md ← Harness entry points (auto-loaded)</code></pre>
+  <p>Map it back to the four ingredients: <strong>agents/</strong> = model + persona · <strong>scripts/ + commands/</strong> = tools · <strong>knowledge-base/ + rules/ + instructions/</strong> = context · <strong>project-context/</strong> = memory.</p>
+</section>
+
+<section class="slide">
+  <div class="trace"><span class="rid">AGT-WLK-002</span><span>Block 3 · Repository Walkthrough</span></div>
+  <h2>Design Decisions Worth Stealing</h2>
+  <ul>
+    <li><strong>Separation of behavior and truth.</strong> <code>rules/</code> tells agents how to write; <code>knowledge-base/</code> tells them what's true. Update platform facts without touching authoring style, and vice versa.</li>
+    <li><strong>Offline-first tool integration.</strong> No Codebeamer/JIRA API access needed — and none wanted, in a corporate network. Exports drop into <code>imports/inbox/</code>, a normalizer produces canonical YAML, agents work from <code>imports/normalized/</code>. Air-gap friendly, audit friendly.</li>
+    <li><strong>Deterministic gates around probabilistic cores.</strong> The model drafts; <code>scripts/validate_req.py</code> decides. Validation output feeds back into the loop, so the agent fixes its own schema violations before you ever see them.</li>
+    <li><strong>Memory as an append-only log.</strong> <code>/record-learning</code> writes corrections and decisions to <code>project-context/LEARNINGS</code>. Every agent consults it at task start. The system gets better with use — per project, not per person.</li>
+    <li><strong>Dual-harness by construction.</strong> <code>.github/agents/</code> for Copilot, <code>CLAUDE.md</code>/<code>.claude/</code> for Claude Code, one shared <code>knowledge-base/</code>. Harness lock-in avoided the same way you avoid silicon lock-in: standardize the interfaces.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <div class="trace"><span class="rid">AGT-WLK-003</span><span>Block 3 · Repository Walkthrough</span></div>
+  <h2>Live Demo Script</h2>
+  <table>
+    <tr><th>#</th><th>Demo</th><th>What to show</th><th>Min</th></tr>
+    <tr><td>1</td><td>Draft</td><td><code>/sys3-gptp</code> — draft SYS.3 requirements for gPTP Pdelay measurement. Show the agent consulting <code>knowledge-base/features/</code> and <code>project-context/</code> first, then emitting canonical YAML.</td><td>12</td></tr>
+    <tr><td>2</td><td>Validate</td><td>Deliberately break a field (wrong ASIL value). Run the validator; watch the agent read the error and fix it. <em>The money moment — deterministic gates in action.</em></td><td>8</td></tr>
+    <tr><td>3</td><td>Review</td><td><code>@requirements-reviewer</code> + <code>/req-review</code> on the drafted set. Show ASPICE findings: solution contamination, missing verification criteria, weak wording.</td><td>10</td></tr>
+    <tr><td>4</td><td>Import</td><td>Drop a sample Codebeamer export into <code>imports/inbox/</code>, run <code>normalize-exports.sh</code>, show canonical output in <code>imports/normalized/</code>.</td><td>8</td></tr>
+    <tr><td>5</td><td>Learn</td><td>Correct the agent on a convention ("we phrase timing constraints as 'within X ms'"). Run <code>/record-learning</code>. Open the LEARNINGS file. Re-run a draft — correction sticks.</td><td>8</td></tr>
+  </table>
+  <div class="note"><span class="nlabel">Contingency</span>Record a screen capture of all five demos tonight. Live agents are non-deterministic and corporate Wi-Fi is hostile. If a demo stalls for &gt;2 min, cut to the recording without apology.</div>
+</section>
+
+<!-- ============ BLOCK 4 ============ -->
+<section class="slide">
+  <div class="trace"><span class="rid">AGT-SET-001</span><span>Block 4 · Hands-On Setup</span></div>
+  <span class="timebadge">BLOCK 4 · 30 MIN</span>
+  <h2>Everyone Gets It Running</h2>
+  <pre><code># 1. Clone
+git clone https://github.com/rajeshkmuraleedharan/AutomotiveAgent-SYS3.git
+cd AutomotiveAgent-SYS3
+
+# 2. Python environment (validators &amp; scripts)
+python3 -m venv .venv &amp;&amp; .venv/bin/pip install pyyaml openpyxl python-docx
+
+# 3. Copilot path: copy .github/ into your own scratch repo,
+#    open in VS Code, confirm the 4 agents appear in Copilot Chat
+# 4. Claude Code path: open the repo directly — CLAUDE.md auto-loads
+
+# 5. Smoke test — everyone runs:
+#    @sys3-requirements-engineer  "Introduce yourself and list your rules"</code></pre>
+  <table>
+    <tr><th>Symptom</th><th>Fix</th></tr>
+    <tr><td>Agents don't appear</td><td>VS Code + Copilot extension outdated; custom agents need a current version. Reload window after copying <code>.github/</code>.</td></tr>
+    <tr><td>Slash commands missing</td><td>Prompt files must sit in <code>.github/prompts/</code> of the <em>open</em> workspace root.</td></tr>
+    <tr><td>No Copilot license</td><td>Pair up — hackathon teams need only one licensed machine.</td></tr>
+    <tr><td>Validator fails</td><td>Wrong interpreter — use <code>.venv/bin/python</code>, not system Python.</td></tr>
+  </table>
+</section>
+
+<!-- ============ BLOCK 5 ============ -->
+<section class="slide">
+  <div class="trace"><span class="rid">AGT-HCK-001</span><span>Block 5 · Mini-Hackathon</span></div>
+  <span class="timebadge">BLOCK 5 · 100 MIN</span>
+  <h2>Build an Agent for Your Own Daily Work</h2>
+  <div class="kv">
+    <dt>Mission</dt><dd>One working custom agent that removes a real, recurring chore from your week.</dd>
+    <dt>Teams</dt><dd>3–5 engineers. Assign a driver (keyboard), a domain owner (knows the chore), a reviewer (tests the output).</dd>
+    <dt>Scope limit</dt><dd>ONE agent · ONE trigger · ONE output format. Anything more is Phase 2.</dd>
+    <dt>Deliverable</dt><dd>Agent file + one instructions/knowledge file + a live 3-minute demo on a real input.</dd>
+    <dt>Timeline</dt><dd>10 min pick &amp; pitch · 45 min build · checkpoint · 35 min harden &amp; rehearse · 10 min buffer</dd>
+  </div>
+  <h3>Starter ideas (pick one or bring your own)</h3>
+  <ul>
+    <li><strong>JIRA triage agent</strong> — reads a defect CSV export, proposes severity/ASIL relevance and a suspected subsystem (QNX / SafeRTOS / ara::com / TSN / PMIC)</li>
+    <li><strong>Minutes-to-actions agent</strong> — meeting notes in, tracked action-item table out, owners and dates normalized</li>
+    <li><strong>Test report summarizer</strong> — verification run logs in, pass/fail digest with regression flags out</li>
+    <li><strong>Review checklist agent</strong> — applies your team's document review checklist to any pasted section, outputs findings in your standard format</li>
+    <li><strong>Standard explainer</strong> — answers questions strictly from a chosen chapter of ISO 26262 / 802.1AS you place in its knowledge folder, with citations to clause numbers</li>
+  </ul>
+  <div class="note"><span class="nlabel">Coaching pattern</span>At the 45-min checkpoint, ask each team the four-ingredient question: which model, which tools, what context, what memory? Teams that stall are almost always missing context — send them to write one good knowledge file instead of a longer prompt.</div>
+</section>
+
+<section class="slide">
+  <div class="trace"><span class="rid">AGT-HCK-002</span><span>Block 5 · Mini-Hackathon</span></div>
+  <h2>Skeleton — Copy, Rename, Fill In</h2>
+  <pre><code>.github/agents/my-agent.md
+---
+name: my-agent
+description: &lt;one sentence: the chore this removes&gt;
+tools: ['codebase', 'editFiles']
+---
+ROLE: You are &lt;specific role&gt; on an SA8620P ADAS program.
+
+ALWAYS, in order:
+1. Read knowledge/&lt;domain-file&gt;.md before answering.
+2. Ask for the input file if none is provided.
+3. Produce output ONLY in the format defined below.
+4. If information is missing, list it — never invent values.
+
+OUTPUT FORMAT:
+&lt;exact table / YAML / list schema — be ruthless here&gt;
+
+REFUSE: anything outside &lt;scope&gt;. Redirect to a human.</code></pre>
+  <table>
+    <tr><th>Judging criterion</th><th>Weight</th></tr>
+    <tr><td>Actually useful — a real chore, demonstrated on real input</td><td>40%</td></tr>
+    <tr><td>Reliability — output format holds across 2–3 different inputs</td><td>30%</td></tr>
+    <tr><td>Context craft — a genuine knowledge/rules file, not just a long prompt</td><td>20%</td></tr>
+    <tr><td>Honesty — the agent says what it can't do</td><td>10%</td></tr>
+  </table>
+</section>
+
+<!-- ============ BLOCK 6 ============ -->
+<section class="slide">
+  <div class="trace"><span class="rid">AGT-CLS-001</span><span>Block 6 · Demos &amp; Close-Out</span></div>
+  <span class="timebadge">BLOCK 6 · 30 MIN</span>
+  <h2>Demos, Votes, and Where This Goes</h2>
+  <ul>
+    <li><strong>Demos:</strong> 3–4 min per team, live input, no slides. Peer vote on the judging criteria.</li>
+    <li><strong>Commit the winners:</strong> promising agents get a branch in the repo today — the hackathon output becomes Phase 2 seed material, not a throwaway.</li>
+  </ul>
+  <h3>Roadmap — Phase 2: system-level bug analysis</h3>
+  <ul>
+    <li>Bug-triage skill: severity/ASIL triage of JIRA defect exports, symptom → subsystem localization across QNX / SafeRTOS / ara::com / TSN / PMIC</li>
+    <li><code>/bug-rootcause</code>: 5-Whys + fault propagation analysis → candidate requirement and architecture gaps</li>
+    <li>JIRA importer <code>--defects</code> profile for the offline pipeline</li>
+  </ul>
+  <h3>Three things to remember</h3>
+  <ol>
+    <li>An agent = model + tools + context + memory, in a loop. Everything else is packaging.</li>
+    <li>Context is the asset. Models rotate; your knowledge base and LEARNINGS log compound.</li>
+    <li>Wrap probabilistic drafting in deterministic gates — and keep the engineer as final authority. That's how agentic AI and ISO 26262 coexist.</li>
+  </ol>
+  <div class="note"><span class="nlabel">Close</span>Homework: each participant runs their team's agent on one real task this week and posts the result — good or bad — to the team channel. Adoption starts with evidence, not enthusiasm.</div>
+</section>
+
+<section class="slide" style="border-bottom:none">
+  <div class="trace"><span class="rid">AGT-REF-001</span><span>Appendix · References</span></div>
+  <h2>References &amp; Further Reading</h2>
+  <ul>
+    <li>Vaswani et al., <em>Attention Is All You Need</em> (2017) — the Transformer</li>
+    <li>Yao et al., <em>ReAct: Synergizing Reasoning and Acting in Language Models</em> (2022)</li>
+    <li>Anthropic, <em>Building Effective Agents</em> — agent vs. workflow patterns</li>
+    <li>Model Context Protocol — modelcontextprotocol.io</li>
+    <li>GitHub Docs — Copilot custom agents, instructions &amp; prompt files</li>
+    <li>Repo: <span class="mono">github.com/rajeshkmuraleedharan/AutomotiveAgent-SYS3</span></li>
+    <li>Standards: ASPICE v3.1 (SYS.2/SYS.3) · ISO 26262:2018 · IEEE 802.1AS-2020 · AUTOSAR Adaptive R22-11</li>
+  </ul>
+  <p class="lead" style="margin-top:30px">Print tip: use the browser's Print → Save as PDF. Each section breaks onto its own page automatically.</p>
+</section>
+
+</body>
+</html>
